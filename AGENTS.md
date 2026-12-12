@@ -62,3 +62,9 @@ python3 /root/workspace/tools/wl.py publish v2.7.0 /tmp/release-v2.7.0.md --yes
 - token 只放在 `~/.wl_token`（600）或 `GITHUB_TOKEN` 环境变量，**不要**写进源码、提交或面板文案。
 - 不要改 `app/src` 以外的构建脚本时顺手删历史 Release；这是硬约定。
 - 本机 `github.com:443` 常被墙；`api.github.com` 可用。下载走 `gh-proxy.org` 前缀。
+
+## 版本号约定（重要）
+
+- `versionName` 平时**不要动**，保持上一次已发布 Release 的号（测试包显示同一个号，避免版本号堆积）。
+- `versionCode` 每次推送都可以递增（保证能覆盖安装）。
+- **只有真正发版（打 tag）时**才把 `versionName` 改成新号，同时 `versionCode` 递增。

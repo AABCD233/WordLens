@@ -68,7 +68,8 @@ class ScreenCaptureService : Service() {
             }, Handler(mainLooper))
         }
 
-        capture()
+        // 等系统授权框退场再抓，否则截到的就是那个对话框本身
+        Handler(mainLooper).postDelayed({ runCatching { capture() } }, 900)
         return START_NOT_STICKY
     }
 
