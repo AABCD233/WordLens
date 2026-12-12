@@ -158,6 +158,16 @@ class FloatingService : Service() {
                 setColor(c.inputBg)
             }
         }
+        val shot = TextView(this).apply {
+            text = "📷"
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+            gravity = Gravity.CENTER
+            setPadding(dp(8), dp(7), dp(8), dp(7))
+            background = GradientDrawable().apply {
+                cornerRadius = dp(12).toFloat()
+                setColor(c.inputBg)
+            }
+        }
         val go = TextView(this).apply {
             text = "查"
             setTextColor(Color.WHITE)
@@ -175,6 +185,9 @@ class FloatingService : Service() {
         inputRow.addView(speak)
         val gap2 = View(this); gap2.layoutParams = LinearLayout.LayoutParams(dp(6), 1)
         inputRow.addView(gap2)
+        inputRow.addView(shot)
+        val gap3 = View(this); gap3.layoutParams = LinearLayout.LayoutParams(dp(6), 1)
+        inputRow.addView(gap3)
         inputRow.addView(go)
         panel.addView(inputRow)
 
@@ -310,6 +323,18 @@ class FloatingService : Service() {
                 setTyping(true, v)
             }
             false
+        }
+
+        shot.setOnClickListener {
+            // 系统每次都会弹一次投屏授权，这是 Android 的限制；授权后自动截图并回到 App 识别
+            runCatching {
+                startActivity(
+                    android.content.Intent(this, ScreenCaptureActivity::class.java)
+                        .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                )
+            }.onFailure {
+                android.widget.Toast.makeText(this, "打不开截屏授权", android.widget.Toast.LENGTH_SHORT).show()
+            }
         }
 
         speak.setOnClickListener {
