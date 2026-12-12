@@ -54,6 +54,7 @@ class AppDatabase(context: Context) :
               added_at INTEGER NOT NULL DEFAULT 0,
               reviewed_at INTEGER NOT NULL DEFAULT 0,
               review_count INTEGER NOT NULL DEFAULT 0,
+              reviewed_ok INTEGER NOT NULL DEFAULT 0,
               grp TEXT NOT NULL DEFAULT ''
             )
             """.trimIndent()
@@ -81,6 +82,10 @@ class AppDatabase(context: Context) :
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         // 只做加法：不删表、不改列，老用户数据原样保留
+        if (oldVersion < 4) {
+            // 复习答对次数，用来算正确率
+            runCatching { db.execSQL("ALTER TABLE saved_word ADD COLUMN reviewed_ok INTEGER NOT NULL DEFAULT 0") }
+        }
         if (oldVersion < 3) {
             // 生词分组：空串 = 按加入日期自动分组
             runCatching { db.execSQL("ALTER TABLE saved_word ADD COLUMN grp TEXT NOT NULL DEFAULT ''") }
@@ -96,6 +101,97 @@ class AppDatabase(context: Context) :
                 """.trimIndent()
             )
         }
+    }
+
+    /** 学习统计汇总（全部本地数据，纯离线） */
+    data class Stats(
+        val savedTotal: Int,
+        val dueNow: Int,
+        val addedToday: Int,
+        val addedWeek: Int,
+        val lookedToday: Int,
+        val reviewedToday: Int,
+        /** 有学习动作的日期，按本地时区从新到旧 */
+        val activeDays: List<String>,
+        /** box → 数量，用来画掌握分布 */
+        val boxCounts: List<Int>,
+        val reviewCount: Int,
+        val reviewOk: Int
+    ) {
+        val accuracy: Int
+            get() = if (reviewCount <= 0) -1 else (reviewOk * 100 / reviewCount)
+        /** 连续学习天数：从今天或昨天往前数 */
+        val streak: Int
+            get() {
+                if (activeDays.isEmpty()) return 0
+                val set = activeDays.toHashSet()
+                var d = java.time.LocalDate.now()
+                // 今天没学但昨天学了，连续天数仍然成立（当天还没开始）
+                if (!set.contains(d.toString())) d = d.minusDays(1)
+                var n = 0
+                while (set.contains(d.toString())) { n++; d = d.minusDays(1) }
+                return n
+            }
+    }
+
+    suspend fun stats(): Stats = read { db ->
+        val now = System.currentTimeMillis()
+        fun one(sql: String, vararg args: String): Int =
+            db.rawQuery(sql, args).use { if (it.moveToFirst()) it.getInt(0) else 0 }
+
+        val zone = java.time.ZoneId.systemDefault()
+        fun dayStart(daysAgo: Long): Long =
+            java.time.LocalDate.now().minusDays(daysAgo).atStartOfDay(zone).toInstant().toEpochMilli()
+
+        val savedTotal = one("SELECT COUNT(*) FROM saved_word")
+        val dueNow = one("SELECT COUNT(*) FROM saved_word WHERE due_at<=?", now.toString())
+        val addedToday = one("SELECT COUNT(*) FROM saved_word WHERE added_at>=?", dayStart(0).toString())
+        val addedWeek = one("SELECT COUNT(*) FROM saved_word WHERE added_at>=?", dayStart(6).toString())
+        val lookedToday = one("SELECT COUNT(*) FROM document WHERE created_at>=?", dayStart(0).toString())
+        val reviewedToday = one(
+            "SELECT COUNT(*) FROM saved_word WHERE reviewed_at>=?", dayStart(0).toString()
+        )
+
+        // 最近 90 天里有哪些天动过（查词 / 加词 / 复习都算）
+        val since = dayStart(89)
+        val days = sortedSetOf<String>()
+        val fmt = java.time.format.DateTimeFormatter.ISO_LOCAL_DATE
+        fun collect(sql: String, col: String) {
+            db.rawQuery(sql, arrayOf(since.toString())).use { c ->
+                while (c.moveToNext()) {
+                    val ms = c.getLong(0)
+                    if (ms > 0) days.add(
+                        java.time.Instant.ofEpochMilli(ms).atZone(zone).toLocalDate().format(fmt)
+                    )
+                }
+            }
+        }
+        collect("SELECT created_at FROM document WHERE created_at>=?", "created_at")
+        collect("SELECT added_at FROM saved_word WHERE added_at>=?", "added_at")
+        collect("SELECT reviewed_at FROM saved_word WHERE reviewed_at>=?", "reviewed_at")
+
+        val boxes = IntArray(7)
+        db.rawQuery("SELECT box, COUNT(*) FROM saved_word GROUP BY box", null).use { c ->
+            while (c.moveToNext()) {
+                val b = c.getInt(0).coerceIn(0, 6)
+                boxes[b] += c.getInt(1)
+            }
+        }
+        val reviewCount = one("SELECT SUM(review_count) FROM saved_word")
+        val reviewOk = one("SELECT SUM(reviewed_ok) FROM saved_word")
+
+        Stats(
+            savedTotal = savedTotal,
+            dueNow = dueNow,
+            addedToday = addedToday,
+            addedWeek = addedWeek,
+            lookedToday = lookedToday,
+            reviewedToday = reviewedToday,
+            activeDays = days.sortedDescending(),
+            boxCounts = boxes.toList(),
+            reviewCount = reviewCount,
+            reviewOk = reviewOk
+        )
     }
 
     // ---------------- document ----------------
@@ -232,10 +328,11 @@ class AppDatabase(context: Context) :
         db.delete("saved_word", "word=?", arrayOf(word))
     }
 
-    suspend fun applyReview(word: String, box: Int, dueAt: Long) = write { db ->
+    suspend fun applyReview(word: String, box: Int, dueAt: Long, remembered: Boolean) = write { db ->
         db.execSQL(
-            "UPDATE saved_word SET box=?, due_at=?, reviewed_at=?, review_count=review_count+1 WHERE word=?",
-            arrayOf(box, dueAt, System.currentTimeMillis(), word)
+            "UPDATE saved_word SET box=?, due_at=?, reviewed_at=?, review_count=review_count+1, " +
+                "reviewed_ok=reviewed_ok+? WHERE word=?",
+            arrayOf(box, dueAt, System.currentTimeMillis(), if (remembered) 1 else 0, word)
         )
     }
 
@@ -385,7 +482,7 @@ class AppDatabase(context: Context) :
 
     companion object {
         private const val NAME = "wordlens.db"
-        private const val VERSION = 3
+        private const val VERSION = 4
     }
 }
 

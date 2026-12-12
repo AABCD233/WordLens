@@ -53,6 +53,7 @@ fun WordbookScreen(
     onSetGroup: (String, String) -> Unit = { _, _ -> },
     onSetGroupBatch: (List<String>, String) -> Unit = { _, _ -> },
     onExportText: () -> Unit = {},
+    onOpenStats: () -> Unit = {},
     onDeleteMany: (List<String>) -> Unit = {},
     onReviewSelected: (List<String>) -> Unit = {},
     groups: List<String> = emptyList()
@@ -77,7 +78,8 @@ fun WordbookScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            TextButton(onClick = onExportText) { Text("导出", fontSize = 12.sp) }
+            TextButton(onClick = onOpenStats) { Text("统计", fontSize = 12.sp) }
+                TextButton(onClick = onExportText) { Text("导出", fontSize = 12.sp) }
             TextButton(onClick = {
                 selectMode = !selectMode
                 if (!selectMode) selected = emptySet()

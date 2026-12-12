@@ -96,6 +96,7 @@ fun RootScreen(
     }
     val settings by vm.settings.collectAsState()
     val dictStatus by vm.dictStatus.collectAsState()
+    val dictProgress by vm.dictProgress.collectAsState()
     val dictWords by vm.dictWords.collectAsState()
     val ttsState by vm.ttsState.collectAsState()
     val packs by vm.packs.collectAsState()
@@ -216,6 +217,7 @@ fun RootScreen(
                     Tab.Camera -> CaptureScreen(
                         recent = library,
                         dictStatus = dictStatus,
+                        dictProgress = dictProgress,
                         onOpen = vm::openDocument,
                         onCaptured = vm::analyzeImage,
                         onRename = { doc ->
@@ -255,6 +257,7 @@ fun RootScreen(
                         onSetGroup = { w, g -> vm.setWordGroup(w, g) },
                         onSetGroupBatch = { ws, g -> vm.setWordGroupBatch(ws, g) },
                         onExportText = { exportLauncher.launch("wordlens-words.txt") },
+                        onOpenStats = { vm.openStats() },
                         onDeleteMany = { ws -> vm.deleteWords(ws) },
                         groups = groups,
                         onReviewSelected = { ws ->
@@ -394,6 +397,25 @@ fun RootScreen(
             onBack = { vm.closePhrases() },
             onLookup = { w -> vm.lookupFromPhrase(w) }
         )
+    }
+
+    // 学习统计：独立窗口，从生词本页进入
+    val statsOpen by vm.statsOpen.collectAsState()
+    val statsData by vm.stats.collectAsState()
+    if (statsOpen) {
+        androidx.activity.compose.BackHandler(enabled = true) { vm.closeStats() }
+        androidx.compose.ui.window.Dialog(
+            onDismissRequest = { vm.closeStats() },
+            properties = androidx.compose.ui.window.DialogProperties(
+                usePlatformDefaultWidth = false,
+                decorFitsSystemWindows = false
+            )
+        ) {
+            com.wordlens.app.ui.stats.StatsScreen(
+                stats = statsData,
+                onBack = { vm.closeStats() }
+            )
+        }
     }
 
     noteWord?.let { w ->

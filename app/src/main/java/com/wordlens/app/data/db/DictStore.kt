@@ -30,6 +30,10 @@ class DictStore(context: Context) {
     private val _status = MutableStateFlow(DictStatus.IDLE)
     val status: StateFlow<DictStatus> = _status.asStateFlow()
 
+    /** 解包进度 0f–1f；null 表示拿不到总长度（不确定动画） */
+    private val _unpackProgress = MutableStateFlow<Float?>(null)
+    val unpackProgress: StateFlow<Float?> = _unpackProgress.asStateFlow()
+
     private val targetFile: File get() = File(appContext.filesDir, "dict/dict.db")
 
     /** 当前打开的词典文件：默认内置包，切包后指向 files/dicts/<id>.db */
@@ -103,7 +107,22 @@ class DictStore(context: Context) {
     private fun writeOut(input: java.io.InputStream, expectedSize: Long) {
         targetFile.parentFile?.mkdirs()
         val tmp = File(targetFile.parentFile, "dict.db.tmp")
-        FileOutputStream(tmp).use { out -> input.copyTo(out, DEFAULT_BUF) }
+        // 逐块读写，顺便报进度；23.7MB 在低端机上要几秒，有进度条用户才不慌
+        _unpackProgress.value = if (expectedSize > 0) 0f else null
+        FileOutputStream(tmp).use { out ->
+            val buf = ByteArray(DEFAULT_BUF)
+            var done = 0L
+            while (true) {
+                val n = input.read(buf)
+                if (n <= 0) break
+                out.write(buf, 0, n)
+                done += n
+                if (expectedSize > 0) {
+                    _unpackProgress.value = (done.toFloat() / expectedSize).coerceIn(0f, 1f)
+                }
+            }
+        }
+        _unpackProgress.value = null
         if (expectedSize > 0 && tmp.length() != expectedSize) {
             tmp.delete()
             error("词典解包大小不符：${tmp.length()} != $expectedSize")

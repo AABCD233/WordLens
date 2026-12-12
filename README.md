@@ -17,7 +17,9 @@
 
 ## 下载安装
 
-**到 [Releases](https://github.com/AABCD233/WordLens/releases) 下载最新的 `app-debug.apk`，点开安装即可。**
+**到 [Releases](https://github.com/AABCD233/WordLens/releases) 下载安装包，点开安装即可。**
+
+安装包按 CPU 架构分开打包，**绝大多数手机装 `app-arm64-v8a-release.apk`**（2018 年之后的机型基本都是）。拿不准就装这个，装不上再试 `app-armeabi-v7a-release.apk`（更老的 32 位机）。
 
 - 系统要求：Android 8.0 及以上（minSdk 26）
 - 首次安装需要在系统里允许「安装未知来源应用」

@@ -42,6 +42,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -83,6 +84,7 @@ import kotlin.coroutines.resume
 fun CaptureScreen(
     recent: List<DocumentRow>,
     dictStatus: DictStatus,
+    dictProgress: Float? = null,
     onOpen: (Long) -> Unit,
     onCaptured: (Uri, java.io.File?) -> Unit,
     onRename: (DocumentRow) -> Unit,
@@ -165,11 +167,21 @@ fun CaptureScreen(
 
         if (dictStatus == DictStatus.PREPARING) {
             Surface(color = MaterialTheme.colorScheme.secondaryContainer) {
-                Text(
-                    "正在准备离线词典（首次启动，约 1–2 秒）…",
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
-                    style = MaterialTheme.typography.labelMedium
-                )
+                Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
+                    Text(
+                        if (dictProgress != null)
+                            "正在准备离线词典 ${(dictProgress * 100).toInt()}%"
+                        else "正在准备离线词典（首次启动，约 1–2 秒）…",
+                        style = MaterialTheme.typography.labelMedium
+                    )
+                    if (dictProgress != null) {
+                        Spacer(Modifier.height(4.dp))
+                        LinearProgressIndicator(
+                            progress = { dictProgress },
+                            modifier = Modifier.fillMaxWidth().height(4.dp)
+                        )
+                    }
+                }
             }
         }
 

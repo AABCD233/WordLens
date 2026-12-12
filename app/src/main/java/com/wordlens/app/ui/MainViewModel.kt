@@ -113,6 +113,8 @@ class MainViewModel(private val app: AppContainer) : ViewModel() {
 
     val settings: StateFlow<Settings> = app.settings.state
     val dictStatus: StateFlow<DictStatus> = app.dictStore.status
+    /** 词典解包进度 0f–1f，null 表示不确定 */
+    val dictProgress: StateFlow<Float?> = app.dictStore.unpackProgress
     val ttsState = app.tts.state
 
     private val _library = MutableStateFlow<List<DocumentRow>>(emptyList())
@@ -213,6 +215,24 @@ class MainViewModel(private val app: AppContainer) : ViewModel() {
         phraseReturn = _phrasePage.value
         _phrasePage.value = null
         lookupWord(word, null)
+    }
+
+    /** 学习统计（打开统计页时算一次） */
+    private val _stats = MutableStateFlow<com.wordlens.app.data.db.AppDatabase.Stats?>(null)
+    val stats: StateFlow<com.wordlens.app.data.db.AppDatabase.Stats?> = _stats.asStateFlow()
+
+    private val _statsOpen = MutableStateFlow(false)
+    val statsOpen: StateFlow<Boolean> = _statsOpen.asStateFlow()
+
+    fun openStats() {
+        _statsOpen.value = true
+        scope.launch {
+            _stats.value = runCatching { app.database.stats() }.getOrNull()
+        }
+    }
+
+    fun closeStats() {
+        _statsOpen.value = false
     }
 
     /** 下载进度 0f–1f；null 表示不知道总量 */
@@ -783,7 +803,7 @@ class MainViewModel(private val app: AppContainer) : ViewModel() {
             System.currentTimeMillis() + 10 * 60_000L // 10 分钟后再出现
         }
         scope.launch {
-            app.database.applyReview(item.word, nextBox, dueAt)
+            app.database.applyReview(item.word, nextBox, dueAt, remembered)
             val nextIndex = state.index + 1
             val done = nextIndex >= state.queue.size
             _review.value = state.copy(
