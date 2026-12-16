@@ -25,6 +25,20 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import com.wordlens.app.data.db.DictStatus
 import com.wordlens.app.data.tts.TtsEngine
 import androidx.compose.runtime.remember
@@ -177,9 +191,14 @@ fun RootScreen(
             // 顶栏各页自己画（TopAppBar 自带状态栏留白），这里只负责底部导航
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             bottomBar = {
-                AppNavigationBar(current = tab, dueCount = wordbook.due) { next ->
+                val onPick: (Tab) -> Unit = { next ->
                     tab = next
                     if (next == Tab.Wordbook) vm.refreshWordbook()
+                }
+                if (settings.capsuleBottomBar) {
+                    CapsuleNavBar(current = tab, dueCount = wordbook.due, onSelect = onPick)
+                } else {
+                    AppNavigationBar(current = tab, dueCount = wordbook.due, onSelect = onPick)
                 }
             }
         ) { inner ->
@@ -403,6 +422,78 @@ fun RootScreen(
         )
     }
 
+}
+
+/** 悬浮胶囊底栏：不贴边、圆角、浮在内容上（旧样式，做成可选项） */
+@Composable
+private fun CapsuleNavBar(
+    current: Tab,
+    dueCount: Int,
+    onSelect: (Tab) -> Unit
+) {
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .navigationBarsPadding()
+            .padding(horizontal = 30.dp, vertical = 12.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Surface(
+            shape = RoundedCornerShape(30.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            tonalElevation = 3.dp,
+            shadowElevation = 8.dp
+        ) {
+            Row(
+                Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(2.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                CapsuleNavItem(NavIconKind.Camera, "拍照", current == Tab.Camera) { onSelect(Tab.Camera) }
+                CapsuleNavItem(NavIconKind.Search, "查词", current == Tab.Search) { onSelect(Tab.Search) }
+                CapsuleNavItem(
+                    NavIconKind.Book,
+                    if (dueCount > 0) "复习 $dueCount" else "生词本",
+                    current == Tab.Wordbook
+                ) { onSelect(Tab.Wordbook) }
+                CapsuleNavItem(NavIconKind.Pen, "默写", current == Tab.Dictation) { onSelect(Tab.Dictation) }
+                CapsuleNavItem(NavIconKind.Settings, "设置", current == Tab.Settings) { onSelect(Tab.Settings) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CapsuleNavItem(kind: NavIconKind, label: String, selected: Boolean, onClick: () -> Unit) {
+    val bg by androidx.compose.animation.animateColorAsState(
+        targetValue = if (selected) MaterialTheme.colorScheme.secondaryContainer
+        else Color.Transparent,
+        label = "navBg"
+    )
+    Column(
+        modifier = Modifier
+            .clip(RoundedCornerShape(24.dp))
+            .background(bg)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 7.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        NavIcon(
+            kind = kind,
+            tint = if (selected) MaterialTheme.colorScheme.onSecondaryContainer
+            else MaterialTheme.colorScheme.onSurfaceVariant,
+            sizeDp = 22
+        )
+        Spacer(Modifier.height(3.dp))
+        Text(
+            label,
+            fontSize = 11.sp,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+            color = if (selected) MaterialTheme.colorScheme.onSecondaryContainer
+            else MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
 }
 
 /** 标准 MD3 底部导航：贴底、全宽，选中项自带胶囊指示器 */

@@ -315,6 +315,12 @@ fun SettingsScreen(
                 settings.dynamicColor
             ) { checked -> onUpdate { it.copy(dynamicColor = checked) } }
             Hint("深色 / 浅色跟随系统设置，这里只控制取色来源。")
+
+            ToggleRow(
+                "胶囊底栏",
+                "开：底部导航是悬浮胶囊（老样式）；关：标准 Material 3 底部导航栏",
+                settings.capsuleBottomBar
+            ) { checked -> onUpdate { it.copy(capsuleBottomBar = checked) } }
         }
 
         // ---------- 数据 ----------
