@@ -69,13 +69,16 @@ fun WordSheet(
     onEditNote: () -> Unit,
     onLookupWord: (String) -> Unit,
     onOpenPhrases: () -> Unit,
-    onCopy: (String) -> Unit
+    onCopy: (String) -> Unit,
+    canGoBack: Boolean = false,
+    onBack: () -> Unit = {}
 ) {
     // 关键：用 Dialog 而不是"画在同一层的 Box"。
     // 同一层覆盖时，触摸事件仍可能落到下面的列表（表现为第一次点没反应、第二次才关掉）；
     // Dialog 是独立窗口，事件根本传不到 Activity 的内容层。
     Dialog(
-        onDismissRequest = onDismiss,
+        // 系统返回键：有上一张就退回去，没有就关闭
+        onDismissRequest = { if (canGoBack) onBack() else onDismiss() },
         properties = DialogProperties(
             usePlatformDefaultWidth = false,
             decorFitsSystemWindows = false
@@ -113,7 +116,7 @@ fun WordSheet(
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 18.dp, vertical = 14.dp)
             ) {
-                Header(word, onSpeak, onDismiss)
+                Header(word, onSpeak, onDismiss, canGoBack, onBack)
 
                 when {
                     word.loading -> Row(
@@ -146,7 +149,13 @@ fun WordSheet(
 }
 
 @Composable
-private fun Header(word: WordUi, onSpeak: (String) -> Unit, onDismiss: () -> Unit) {
+private fun Header(
+    word: WordUi,
+    onSpeak: (String) -> Unit,
+    onDismiss: () -> Unit,
+    canGoBack: Boolean,
+    onBack: () -> Unit
+) {
     val title = word.definition?.lemma?.takeIf { it.isNotBlank() } ?: word.query
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
@@ -164,6 +173,7 @@ private fun Header(word: WordUi, onSpeak: (String) -> Unit, onDismiss: () -> Uni
                 )
             }
         }
+        if (canGoBack) TextButton(onClick = onBack) { Text("‹ 上一个") }
         TextButton(onClick = { onSpeak(title) }) { Text("🔊 朗读") }
         TextButton(onClick = onDismiss) { Text("关闭") }
     }

@@ -13,7 +13,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 
 /**
- * 可取词的文本：点一下（或长按）某个英文单词，就交给 [onWord] 去查。
+ * 可长按取词的文本：长按某个英文单词，就交给 [onWord] 去查。
  *
  * 用 TextLayoutResult.getOffsetForPosition 把手指位置换算成字符下标，
  * 再向两侧扩到空格边界 —— 比自己算行高可靠。
@@ -38,10 +38,7 @@ fun SelectableWord(
                     val word = wordAt(text, offset)
                     if (word.isNotBlank()) onWord(word)
                 }
-                detectTapGestures(
-                    onTap = { pos -> pick(pos) },
-                    onLongPress = { pos -> pick(pos) }
-                )
+                detectTapGestures(onLongPress = { pos -> pick(pos) })
             }
         )
     )

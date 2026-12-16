@@ -71,6 +71,7 @@ fun RootScreen(
     val library by vm.library.collectAsState()
     val reader by vm.reader.collectAsState()
     val word by vm.word.collectAsState()
+    val wordCanBack by vm.wordCanBack.collectAsState()
     val wordbook by vm.wordbook.collectAsState()
     val review by vm.review.collectAsState()
     val dictation by vm.dictation.collectAsState()
@@ -368,7 +369,9 @@ fun RootScreen(
             onCopy = { text ->
                 clipboard.setText(AnnotatedString(text))
                 vm.toast("已复制")
-            }
+            },
+            canGoBack = wordCanBack,
+            onBack = { vm.backToPrevWord() }
         )
     }
 

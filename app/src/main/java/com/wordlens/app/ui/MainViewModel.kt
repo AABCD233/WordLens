@@ -196,6 +196,11 @@ class MainViewModel(private val app: AppContainer) : ViewModel() {
     /** 从词组页点进去查词时，记下这一页，关掉词卡后原样还回去 */
     private var phraseReturn: PhrasePage? = null
 
+    /** 词卡叠层：从词卡里再查一个词时把上一张压进来，点「‹ 上一个」能退回去 */
+    private val wordStack = ArrayDeque<WordUi>()
+    private val _wordCanBack = MutableStateFlow(false)
+    val wordCanBack: StateFlow<Boolean> = _wordCanBack.asStateFlow()
+
     /** 打开「查看全部词组」：重新查一次，上限放宽 */
     fun openPhrases(word: String) {
         scope.launch {
@@ -454,6 +459,8 @@ class MainViewModel(private val app: AppContainer) : ViewModel() {
 
     fun closeReader() {
         _reader.value = ReaderUi()
+        wordStack.clear()
+        _wordCanBack.value = false
         _word.value = WordUi()
         scheduleOcrRelease()
     }
@@ -488,6 +495,17 @@ class MainViewModel(private val app: AppContainer) : ViewModel() {
         if (phraseReturn == null && _phrasePage.value != null) _phrasePage.value = null
         val key = WordNormalizer.normalize(raw)
         if (key.isEmpty()) return
+        val cur = _word.value
+        if (cur.visible) {
+            // 从词卡里再点一个词：把当前这张压栈（查完能退回来）
+            if (!cur.loading && cur.query.isNotBlank() && !cur.query.equals(raw, ignoreCase = true)) {
+                wordStack.addLast(cur)
+                while (wordStack.size > 20) wordStack.removeFirst()
+            }
+        } else {
+            wordStack.clear()
+        }
+        _wordCanBack.value = wordStack.isNotEmpty()
         _word.value = WordUi(visible = true, query = raw, sentence = sentence, loading = true)
         scope.launch {
             val def = runCatching { app.dictionary.lookup(raw) }.getOrElse { Definition.empty(raw) }
@@ -572,7 +590,17 @@ class MainViewModel(private val app: AppContainer) : ViewModel() {
         }
     }
 
+    /** 回退到上一张词卡；栈空返回 false */
+    fun backToPrevWord(): Boolean {
+        val prev = wordStack.removeLastOrNull() ?: return false
+        _word.value = prev
+        _wordCanBack.value = wordStack.isNotEmpty()
+        return true
+    }
+
     fun dismissWord() {
+        wordStack.clear()
+        _wordCanBack.value = false
         _word.value = WordUi()
         // 只有「从词组点进来」的那次才把列表还回去，避免在别处查词时冒出旧列表
         phraseReturn?.let { _phrasePage.value = it }
