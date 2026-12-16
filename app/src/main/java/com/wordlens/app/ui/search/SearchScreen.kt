@@ -99,7 +99,7 @@ fun SearchScreen(
 
             suggestions.isNotEmpty() -> LazyColumn(
                 Modifier.fillMaxSize(),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 16.dp)
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 16.dp + com.wordlens.app.ui.LocalBottomBarInset.current)
             ) {
                 items(suggestions, key = { it }) { w ->
                     Row(

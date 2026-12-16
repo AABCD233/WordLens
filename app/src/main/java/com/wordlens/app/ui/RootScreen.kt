@@ -14,6 +14,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.LaunchedEffect
@@ -188,23 +189,27 @@ fun RootScreen(
             onMessage = vm::toast
         )
 
-        else -> Scaffold(
-            // 顶栏各页自己画（TopAppBar 自带状态栏留白），这里只负责底部导航
-            contentWindowInsets = WindowInsets(0, 0, 0, 0),
-            bottomBar = {
-                val onPick: (Tab) -> Unit = { next ->
-                    tab = next
-                    if (next == Tab.Wordbook) vm.refreshWordbook()
-                }
-                if (settings.capsuleBottomBar) {
-                    CapsuleNavBar(current = tab, dueCount = wordbook.due, onSelect = onPick)
-                } else {
-                    AppNavigationBar(current = tab, dueCount = wordbook.due, onSelect = onPick)
-                }
+        else -> {
+            val onPick: (Tab) -> Unit = { next ->
+                tab = next
+                if (next == Tab.Wordbook) vm.refreshWordbook()
             }
-        ) { inner ->
-            Box(Modifier.fillMaxSize().padding(inner)) {
-                when (tab) {
+            Scaffold(
+                // 顶栏各页自己画（TopAppBar 自带状态栏留白），这里只负责底部导航
+                contentWindowInsets = WindowInsets(0, 0, 0, 0),
+                bottomBar = {
+                    // 胶囊模式不占位：它浮在内容之上，页面自己用 LocalBottomBarInset 留空白
+                    if (!settings.capsuleBottomBar) {
+                        AppNavigationBar(current = tab, dueCount = wordbook.due, onSelect = onPick)
+                    }
+                }
+            ) { inner ->
+                CompositionLocalProvider(
+                    LocalBottomBarInset provides if (settings.capsuleBottomBar) 96.dp else 0.dp
+                ) {
+                    Box(Modifier.fillMaxSize()) {
+                        Box(Modifier.fillMaxSize().padding(inner)) {
+                            when (tab) {
                     Tab.Camera -> CaptureScreen(
                         recent = library,
                         dictStatus = dictStatus,
@@ -302,6 +307,18 @@ fun RootScreen(
                         onImportBackup = { uri -> vm.importBackup(uri) },
                         onMessage = vm::toast
                     )
+                            }
+                        }
+                        // 胶囊浮在内容之上，不占高度
+                        if (settings.capsuleBottomBar) {
+                            CapsuleNavBar(
+                                current = tab,
+                                dueCount = wordbook.due,
+                                onSelect = onPick,
+                                modifier = Modifier.align(Alignment.BottomCenter)
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -430,10 +447,11 @@ fun RootScreen(
 private fun CapsuleNavBar(
     current: Tab,
     dueCount: Int,
-    onSelect: (Tab) -> Unit
+    onSelect: (Tab) -> Unit,
+    modifier: Modifier = Modifier
 ) {
     Box(
-        Modifier
+        modifier
             .fillMaxWidth()
             .navigationBarsPadding()
             .padding(horizontal = 30.dp, vertical = 12.dp),

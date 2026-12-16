@@ -132,7 +132,7 @@ fun CaptureScreen(
         }
     }
 
-    Column(Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize().padding(bottom = com.wordlens.app.ui.LocalBottomBarInset.current)) {
         WlTopAppBar(
             title = "词镜",
             subtitle = "拍照识英文 · 点词即查义",

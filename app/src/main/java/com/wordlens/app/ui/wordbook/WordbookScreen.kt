@@ -180,7 +180,10 @@ fun WordbookScreen(
         val collapsed = remember { mutableStateMapOf<String, Boolean>() }
 
         LazyColumn(
-            contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 6.dp, bottom = 16.dp),
+            contentPadding = PaddingValues(
+                start = 14.dp, end = 14.dp, top = 6.dp,
+                bottom = 16.dp + com.wordlens.app.ui.LocalBottomBarInset.current
+            ),
             verticalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.fillMaxSize()
         ) {

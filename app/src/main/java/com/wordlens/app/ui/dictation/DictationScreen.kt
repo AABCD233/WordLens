@@ -66,6 +66,7 @@ fun DictationScreen(
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp, vertical = 12.dp)
+                .padding(bottom = com.wordlens.app.ui.LocalBottomBarInset.current)
         ) {
             when (state.stage) {
                 DictationStage.SETUP -> Setup(state, history, onStart, onTogglePick, onClearPicks, onSelectAll)
