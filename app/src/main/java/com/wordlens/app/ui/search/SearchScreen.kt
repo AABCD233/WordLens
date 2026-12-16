@@ -194,14 +194,8 @@ fun SearchScreen(
 
 @Composable
 private fun SampleChip(word: String, onPick: (String) -> Unit) {
-    Text(
-        word,
-        fontSize = 12.sp,
-        color = MaterialTheme.colorScheme.onSecondaryContainer,
-        modifier = Modifier
-            .clip(RoundedCornerShape(50))
-            .background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f))
-            .clickable { onPick(word) }
-            .padding(horizontal = 12.dp, vertical = 6.dp)
+    androidx.compose.material3.AssistChip(
+        onClick = { onPick(word) },
+        label = { Text(word) }
     )
 }

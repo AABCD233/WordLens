@@ -462,17 +462,10 @@ private fun DefinitionBody(
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             word.derivatives.forEach { w ->
-                Surface(
-                    color = MaterialTheme.colorScheme.secondaryContainer,
-                    shape = MaterialTheme.shapes.medium,
-                    modifier = Modifier.clip(MaterialTheme.shapes.medium).clickable { onLookupWord(w) }
-                ) {
-                    Text(
-                        w,
-                        style = MaterialTheme.typography.labelLarge,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
-                    )
-                }
+                androidx.compose.material3.SuggestionChip(
+                    onClick = { onLookupWord(w) },
+                    label = { Text(w, style = MaterialTheme.typography.labelLarge) }
+                )
             }
         }
     }
@@ -651,48 +644,9 @@ private fun formOf(line: String): String? {
 /** 可点的小词块 */
 @Composable
 private fun WordChip(word: String, onClick: () -> Unit) {
-    Surface(
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-        shape = MaterialTheme.shapes.small
-    ) {
-        Text(
-            word,
-            fontSize = 12.sp,
-            modifier = Modifier
-                .clickable(onClick = onClick)
-                .padding(horizontal = 7.dp, vertical = 2.dp)
-        )
-    }
-}
-
-/** 简易胶囊按钮：不依赖 FilterChip，避开实验性 API */
-@Composable
-private fun FilterChipCompat(
-    label: String,
-    selected: Boolean,
-    enabled: Boolean,
-    onClick: () -> Unit
-) {
-    val bg = when {
-        !enabled -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
-        selected -> MaterialTheme.colorScheme.primaryContainer
-        else -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f)
-    }
-    val fg = when {
-        !enabled -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
-        selected -> MaterialTheme.colorScheme.onPrimaryContainer
-        else -> MaterialTheme.colorScheme.onSurfaceVariant
-    }
-    Text(
-        label,
-        fontSize = 12.sp,
-        color = fg,
-        modifier = Modifier
-            .clip(RoundedCornerShape(50))
-            .background(bg)
-            .then(if (enabled) Modifier.clickable(onClick = onClick) else Modifier)
-            .padding(horizontal = 12.dp, vertical = 6.dp)
+    androidx.compose.material3.AssistChip(
+        onClick = onClick,
+        label = { Text(word, fontSize = 12.sp) }
     )
 }
 

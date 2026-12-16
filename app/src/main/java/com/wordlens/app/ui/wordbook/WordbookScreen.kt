@@ -298,17 +298,10 @@ private fun GroupDialog(
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         groups.forEach { g ->
-                            Surface(
-                                color = MaterialTheme.colorScheme.secondaryContainer,
-                                shape = RoundedCornerShape(50),
-                                modifier = Modifier.clickable { onConfirm(g) }
-                            ) {
-                                Text(
-                                    g,
-                                    style = MaterialTheme.typography.labelLarge,
-                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
-                                )
-                            }
+                            androidx.compose.material3.AssistChip(
+                                onClick = { onConfirm(g) },
+                                label = { Text(g, style = MaterialTheme.typography.labelLarge) }
+                            )
                         }
                     }
                     Spacer(Modifier.height(10.dp))
