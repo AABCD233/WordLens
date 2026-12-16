@@ -37,7 +37,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wordlens.app.data.db.SavedWord
 import com.wordlens.app.ui.WordbookUi
-import com.wordlens.app.ui.theme.PageTitleStyle
 import com.wordlens.app.ui.formatDue
 import com.wordlens.app.ui.formatTime
 
@@ -66,25 +65,18 @@ fun WordbookScreen(
     val customGroups = groups
 
     Column(Modifier.fillMaxSize()) {
-        Row(
-            Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 6.dp),
-            verticalAlignment = Alignment.Bottom
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text("生词本", style = PageTitleStyle.copy(color = MaterialTheme.colorScheme.onBackground))
-                Text(
-                    "点词加进来，按间隔重复复习",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+        com.wordlens.app.ui.WlTopAppBar(
+            title = "生词本",
+            subtitle = "点词加进来，按间隔重复复习",
+            actions = {
+                TextButton(onClick = onOpenStats) { Text("统计") }
+                TextButton(onClick = onExportText) { Text("导出") }
+                TextButton(onClick = {
+                    selectMode = !selectMode
+                    if (!selectMode) selected = emptySet()
+                }) { Text(if (selectMode) "完成" else "多选") }
             }
-            TextButton(onClick = onOpenStats) { Text("统计", fontSize = 12.sp) }
-                TextButton(onClick = onExportText) { Text("导出", fontSize = 12.sp) }
-            TextButton(onClick = {
-                selectMode = !selectMode
-                if (!selectMode) selected = emptySet()
-            }) { Text(if (selectMode) "完成" else "多选", fontSize = 12.sp) }
-        }
+        )
 
         if (selectMode) {
             Surface(
@@ -188,7 +180,7 @@ fun WordbookScreen(
         val collapsed = remember { mutableStateMapOf<String, Boolean>() }
 
         LazyColumn(
-            contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 6.dp, bottom = 130.dp),
+            contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 6.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.fillMaxSize()
         ) {

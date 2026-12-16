@@ -49,8 +49,6 @@ data class Settings(
 
     /** 每次打开 App 自动检查更新 */
     val autoCheckUpdate: Boolean = true,
-    /** 底栏常驻（不随滚动隐藏） */
-    val pinBottomBar: Boolean = false,
     /** 是否开启应用外悬浮球查词 */
     val floatingButton: Boolean = false,
     /** 下载 GitHub 资源时是否走加速镜像 */
@@ -104,7 +102,6 @@ class AppSettings(context: Context) {
         cardShowFamily = prefs.getBoolean(K_C_FAMILY, true),
         cardShowForms = prefs.getBoolean(K_C_FORMS, true),
         autoCheckUpdate = prefs.getBoolean(K_AUTO_UPDATE, true),
-        pinBottomBar = prefs.getBoolean(K_PIN_BAR, false),
         floatingButton = prefs.getBoolean(K_FLOATING, false),
         githubAccel = prefs.getBoolean(K_ACCEL, true),
         disclaimerAccepted = prefs.getBoolean(K_DISCLAIMER, false),
@@ -144,7 +141,6 @@ class AppSettings(context: Context) {
             putBoolean(K_C_FAMILY, next.cardShowFamily)
             putBoolean(K_C_FORMS, next.cardShowForms)
             putBoolean(K_AUTO_UPDATE, next.autoCheckUpdate)
-            putBoolean(K_PIN_BAR, next.pinBottomBar)
             putBoolean(K_FLOATING, next.floatingButton)
             putBoolean(K_ACCEL, next.githubAccel)
             putBoolean(K_DISCLAIMER, next.disclaimerAccepted)
@@ -185,7 +181,6 @@ class AppSettings(context: Context) {
         const val K_DICT_HIST = "dictation_history"
         const val K_ACCEL = "github_accel"
         const val K_FLOATING = "floating_button"
-        const val K_PIN_BAR = "pin_bottom_bar"
         const val K_AUTO_UPDATE = "auto_check_update"
         const val K_C_NOTE = "card_note"
         const val K_C_EN = "card_en"

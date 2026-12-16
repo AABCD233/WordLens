@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -39,7 +38,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wordlens.app.data.db.DocumentRow
 import com.wordlens.app.ui.formatTime
-import com.wordlens.app.ui.theme.PageTitleStyle
 import java.io.File
 
 /** 拍照历史管理：缩略图 + 名称，可多选批量删除 */
@@ -54,29 +52,23 @@ fun DocumentHistoryScreen(
     var confirming by remember { mutableStateOf(false) }
 
     Column(Modifier.fillMaxSize()) {
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .statusBarsPadding()          // 别和状态栏/通知栏抢位置
-                .padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 4.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            TextButton(onClick = onBack) { Text("‹ 返回") }
-            Column(Modifier.weight(1f)) {
-                Text(
-                    "拍照历史",
-                    style = PageTitleStyle.copy(color = MaterialTheme.colorScheme.onBackground)
-                )
-                Text(
-                    "共 ${docs.size} 条 · 已选 ${selected.size}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+        com.wordlens.app.ui.WlTopAppBar(
+            title = "拍照历史",
+            subtitle = "共 ${docs.size} 条 · 已选 ${selected.size}",
+            navigationIcon = {
+                androidx.compose.material3.IconButton(onClick = onBack) {
+                    com.wordlens.app.ui.NavIcon(
+                        com.wordlens.app.ui.NavIconKind.Back,
+                        androidx.compose.material3.LocalContentColor.current
+                    )
+                }
+            },
+            actions = {
+                TextButton(onClick = {
+                    selected = if (selected.size == docs.size) emptySet() else docs.map { it.id }.toSet()
+                }) { Text(if (selected.size == docs.size) "取消全选" else "全选") }
             }
-            TextButton(onClick = {
-                selected = if (selected.size == docs.size) emptySet() else docs.map { it.id }.toSet()
-            }) { Text(if (selected.size == docs.size) "取消全选" else "全选") }
-        }
+        )
 
         if (selected.isNotEmpty()) {
             Surface(

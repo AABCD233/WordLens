@@ -18,7 +18,7 @@ import androidx.compose.ui.unit.dp
  * 不用 material-icons-extended：那套图标让 APK 多出好几 MB，
  * 而我们只需要 4 个形状，Canvas 画一下就行，风格也能统一（2dp 圆头描边）。
  */
-enum class NavIconKind { Camera, Search, Book, Pen, Settings }
+enum class NavIconKind { Camera, Search, Book, Pen, Settings, Back }
 
 @Composable
 fun NavIcon(kind: NavIconKind, tint: Color, modifier: Modifier = Modifier, sizeDp: Int = 22, stroke: Float = 2f) {
@@ -64,6 +64,12 @@ fun NavIcon(kind: NavIconKind, tint: Color, modifier: Modifier = Modifier, sizeD
                 }
                 drawPath(path, tint, style = s)
                 drawLine(tint, Offset(w * 0.5f, h * 0.22f), Offset(w * 0.5f, h * 0.84f), stroke.dp.toPx(), StrokeCap.Round)
+            }
+
+            NavIconKind.Back -> {
+                // 返回箭头（TopAppBar 的导航按钮用）
+                drawLine(tint, Offset(w * 0.62f, h * 0.20f), Offset(w * 0.32f, h * 0.50f), stroke.dp.toPx(), StrokeCap.Round)
+                drawLine(tint, Offset(w * 0.32f, h * 0.50f), Offset(w * 0.62f, h * 0.80f), stroke.dp.toPx(), StrokeCap.Round)
             }
 
             NavIconKind.Pen -> {

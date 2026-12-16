@@ -2,20 +2,20 @@ package com.wordlens.app.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.collectAsState
@@ -23,21 +23,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import com.wordlens.app.data.db.DictStatus
 import com.wordlens.app.data.tts.TtsEngine
 import androidx.compose.runtime.remember
@@ -123,25 +110,6 @@ fun RootScreen(
         androidx.activity.result.contract.ActivityResultContracts.CreateDocument("text/plain")
     ) { uri -> uri?.let { vm.exportWordList(it) } }
 
-    // 上滑把胶囊收起来、下滑露出来（照 PiliPlus 的手感）
-    var navVisible by remember { mutableStateOf(true) }
-    val scrollConnection = remember {
-        object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
-            override fun onPreScroll(
-                available: androidx.compose.ui.geometry.Offset,
-                source: androidx.compose.ui.input.nestedscroll.NestedScrollSource
-            ): androidx.compose.ui.geometry.Offset {
-                if (source == androidx.compose.ui.input.nestedscroll.NestedScrollSource.Drag) {
-                    when {
-                        available.y < -4f -> navVisible = false
-                        available.y > 4f -> navVisible = true
-                    }
-                }
-                return androidx.compose.ui.geometry.Offset.Zero
-            }
-        }
-    }
-
     var noteWord by remember { mutableStateOf<String?>(null) }
     var renameId by remember { mutableStateOf<Long?>(null) }
     var renameInitial by remember { mutableStateOf("") }
@@ -205,14 +173,17 @@ fun RootScreen(
             onMessage = vm::toast
         )
 
-        else -> Box(Modifier.fillMaxSize()) {
-            // 内容铺满整屏（各页自己留出底部安全区），胶囊浮在上面
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .statusBarsPadding()
-                    .nestedScroll(scrollConnection)
-            ) {
+        else -> Scaffold(
+            // 顶栏各页自己画（TopAppBar 自带状态栏留白），这里只负责底部导航
+            contentWindowInsets = WindowInsets(0, 0, 0, 0),
+            bottomBar = {
+                AppNavigationBar(current = tab, dueCount = wordbook.due) { next ->
+                    tab = next
+                    if (next == Tab.Wordbook) vm.refreshWordbook()
+                }
+            }
+        ) { inner ->
+            Box(Modifier.fillMaxSize().padding(inner)) {
                 when (tab) {
                     Tab.Camera -> CaptureScreen(
                         recent = library,
@@ -312,28 +283,6 @@ fun RootScreen(
                         onMessage = vm::toast
                     )
                 }
-            }
-
-            // 悬浮导航栏（PiliPlus 那种：不贴边、圆角、浮在内容上）
-            androidx.compose.animation.AnimatedVisibility(
-                visible = navVisible || settings.pinBottomBar,
-                enter = androidx.compose.animation.slideInVertically { it } +
-                    androidx.compose.animation.fadeIn(),
-                exit = androidx.compose.animation.slideOutVertically { it } +
-                    androidx.compose.animation.fadeOut(),
-                modifier = Modifier.align(Alignment.BottomCenter)
-            ) {
-            FloatingNavBar(
-                current = tab,
-                dueCount = wordbook.due,
-                onSelect = { next ->
-                    tab = next
-                    if (next == Tab.Wordbook) vm.refreshWordbook()
-                },
-                modifier = Modifier
-                    .navigationBarsPadding()
-                    .padding(horizontal = 30.dp, vertical = 14.dp)
-            )
             }
         }
     }
@@ -456,68 +405,51 @@ fun RootScreen(
 
 }
 
-/** 悬浮式底部导航：圆角胶囊 + 选中态药丸，浮在内容之上 */
+/** 标准 MD3 底部导航：贴底、全宽，选中项自带胶囊指示器 */
 @Composable
-private fun FloatingNavBar(
+private fun AppNavigationBar(
     current: Tab,
     dueCount: Int,
-    onSelect: (Tab) -> Unit,
-    modifier: Modifier = Modifier
+    onSelect: (Tab) -> Unit
 ) {
-    Surface(
-        modifier = modifier,
-        shape = RoundedCornerShape(30.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        contentColor = MaterialTheme.colorScheme.onSurface,
-        tonalElevation = 3.dp,
-        shadowElevation = 8.dp
-    ) {
-        Row(
-            Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(2.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            NavItem(NavIconKind.Camera, "拍照", current == Tab.Camera) { onSelect(Tab.Camera) }
-            NavItem(NavIconKind.Search, "查词", current == Tab.Search) { onSelect(Tab.Search) }
-            NavItem(
-                NavIconKind.Book,
-                if (dueCount > 0) "复习 $dueCount" else "生词本",
-                current == Tab.Wordbook
-            ) { onSelect(Tab.Wordbook) }
-            NavItem(NavIconKind.Pen, "默写", current == Tab.Dictation) { onSelect(Tab.Dictation) }
-            NavItem(NavIconKind.Settings, "设置", current == Tab.Settings) { onSelect(Tab.Settings) }
-        }
-    }
-}
-
-@Composable
-private fun NavItem(kind: NavIconKind, label: String, selected: Boolean, onClick: () -> Unit) {
-    val bg by androidx.compose.animation.animateColorAsState(
-        targetValue = if (selected) MaterialTheme.colorScheme.secondaryContainer
-        else Color.Transparent,
-        label = "navBg"
-    )
-    Column(
-        modifier = Modifier
-            .clip(RoundedCornerShape(24.dp))
-            .background(bg)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 7.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        NavIcon(
-            kind = kind,
-            tint = if (selected) MaterialTheme.colorScheme.onSecondaryContainer
-            else MaterialTheme.colorScheme.onSurfaceVariant,
-            sizeDp = 22
+    NavigationBar {
+        NavigationBarItem(
+            selected = current == Tab.Camera,
+            onClick = { onSelect(Tab.Camera) },
+            icon = { NavIcon(NavIconKind.Camera, LocalContentColor.current) },
+            label = { Text("拍照") }
         )
-        Spacer(Modifier.height(3.dp))
-        Text(
-            label,
-            fontSize = 11.sp,
-            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-            color = if (selected) MaterialTheme.colorScheme.onSecondaryContainer
-            else MaterialTheme.colorScheme.onSurfaceVariant
+        NavigationBarItem(
+            selected = current == Tab.Search,
+            onClick = { onSelect(Tab.Search) },
+            icon = { NavIcon(NavIconKind.Search, LocalContentColor.current) },
+            label = { Text("查词") }
+        )
+        NavigationBarItem(
+            selected = current == Tab.Wordbook,
+            onClick = { onSelect(Tab.Wordbook) },
+            icon = {
+                if (dueCount > 0) {
+                    BadgedBox(badge = { Badge { Text("$dueCount") } }) {
+                        NavIcon(NavIconKind.Book, LocalContentColor.current)
+                    }
+                } else {
+                    NavIcon(NavIconKind.Book, LocalContentColor.current)
+                }
+            },
+            label = { Text("生词本") }
+        )
+        NavigationBarItem(
+            selected = current == Tab.Dictation,
+            onClick = { onSelect(Tab.Dictation) },
+            icon = { NavIcon(NavIconKind.Pen, LocalContentColor.current) },
+            label = { Text("默写") }
+        )
+        NavigationBarItem(
+            selected = current == Tab.Settings,
+            onClick = { onSelect(Tab.Settings) },
+            icon = { NavIcon(NavIconKind.Settings, LocalContentColor.current) },
+            label = { Text("设置") }
         )
     }
 }

@@ -54,10 +54,9 @@ fun SearchScreen(
     onMessage: (String) -> Unit
 ) {
     Column(Modifier.fillMaxSize()) {
+        com.wordlens.app.ui.WlTopAppBar(title = "查词")
         Surface(color = MaterialTheme.colorScheme.surface) {
             Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
-                Text("查词", style = com.wordlens.app.ui.theme.PageTitleStyle)
-                Spacer(Modifier.height(4.dp))
                 OutlinedTextField(
                     value = query,
                     onValueChange = onQueryChange,
@@ -100,7 +99,7 @@ fun SearchScreen(
 
             suggestions.isNotEmpty() -> LazyColumn(
                 Modifier.fillMaxSize(),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 130.dp)
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 16.dp)
             ) {
                 items(suggestions, key = { it }) { w ->
                     Row(

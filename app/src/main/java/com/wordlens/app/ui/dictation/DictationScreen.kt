@@ -37,7 +37,6 @@ import androidx.compose.ui.unit.sp
 import com.wordlens.app.data.db.SavedWord
 import com.wordlens.app.ui.DictationStage
 import com.wordlens.app.ui.DictationUi
-import com.wordlens.app.ui.theme.PageTitleStyle
 
 /**
  * 单词默写：不判分、不输入。
@@ -60,25 +59,20 @@ fun DictationScreen(
     onClearPicks: () -> Unit,
     onSelectAll: () -> Unit
 ) {
-    Column(
-        Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 12.dp)
-    ) {
-        Text("默写", style = PageTitleStyle.copy(color = MaterialTheme.colorScheme.onBackground))
-        Text(
-            "遮住释义，看提示把单词写下来",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Spacer(Modifier.height(14.dp))
-
-        when (state.stage) {
-            DictationStage.SETUP -> Setup(state, history, onStart, onTogglePick, onClearPicks, onSelectAll)
-            DictationStage.PRESENT -> Present(state, onNext, onPrev, onSpeak)
-            DictationStage.REVIEW -> Review(state, onMark, onSpeak)
-            DictationStage.RESULT -> Result(state, onRestart, onFinish)
+    Column(Modifier.fillMaxSize()) {
+        com.wordlens.app.ui.WlTopAppBar(title = "默写", subtitle = "遮住释义，看提示把单词写下来")
+        Column(
+            Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp, vertical = 12.dp)
+        ) {
+            when (state.stage) {
+                DictationStage.SETUP -> Setup(state, history, onStart, onTogglePick, onClearPicks, onSelectAll)
+                DictationStage.PRESENT -> Present(state, onNext, onPrev, onSpeak)
+                DictationStage.REVIEW -> Review(state, onMark, onSpeak)
+                DictationStage.RESULT -> Result(state, onRestart, onFinish)
+            }
         }
     }
 }
