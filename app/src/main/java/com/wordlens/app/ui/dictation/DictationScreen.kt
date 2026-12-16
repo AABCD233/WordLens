@@ -174,7 +174,7 @@ private fun Setup(
                             Box(
                                 Modifier
                                     .size(18.dp)
-                                    .clip(RoundedCornerShape(6.dp))
+                                    .clip(MaterialTheme.shapes.small)
                                     .background(
                                         if (on) MaterialTheme.colorScheme.primary
                                         else MaterialTheme.colorScheme.surfaceContainerHighest

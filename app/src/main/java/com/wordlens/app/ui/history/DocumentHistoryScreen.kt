@@ -117,10 +117,10 @@ fun DocumentHistoryScreen(
                 Surface(
                     color = if (checked) MaterialTheme.colorScheme.secondaryContainer
                     else MaterialTheme.colorScheme.surfaceContainerLow,
-                    shape = RoundedCornerShape(16.dp),
+                    shape = MaterialTheme.shapes.large,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(MaterialTheme.shapes.large)
                         .clickable {
                             selected = if (checked) selected - doc.id else selected + doc.id
                         }
@@ -175,7 +175,7 @@ private fun Thumb(path: String?) {
     Box(
         Modifier
             .size(width = 64.dp, height = 80.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(MaterialTheme.shapes.medium)
             .background(MaterialTheme.colorScheme.surfaceContainerHighest),
         contentAlignment = Alignment.Center
     ) {

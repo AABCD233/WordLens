@@ -197,7 +197,7 @@ fun CaptureScreen(
                 )
                 Surface(
                     color = Color.Black.copy(alpha = 0.45f),
-                    shape = RoundedCornerShape(8.dp),
+                    shape = MaterialTheme.shapes.small,
                     modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp)
                 ) {
                     Text(
@@ -318,7 +318,7 @@ fun CaptureScreen(
         if (batchMode) {
             Surface(
                 color = MaterialTheme.colorScheme.tertiaryContainer,
-                shape = RoundedCornerShape(12.dp),
+                shape = MaterialTheme.shapes.medium,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
             ) {
                 Text(
@@ -345,7 +345,7 @@ fun CaptureScreen(
                 item(key = "all") {
                     Card(
                         modifier = Modifier.width(112.dp).height(94.dp).clickable { onOpenHistory() },
-                        shape = RoundedCornerShape(20.dp),
+                        shape = MaterialTheme.shapes.large,
                         colors = CardDefaults.cardColors(
                             containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
                         )
@@ -366,9 +366,9 @@ fun CaptureScreen(
                     var menuOpen by remember(doc.id) { mutableStateOf(false) }
                     Card(
                         modifier = Modifier.width(184.dp).height(94.dp)
-                            .clip(RoundedCornerShape(20.dp))
+                            .clip(MaterialTheme.shapes.large)
                             .clickable { onOpen(doc.id) },
-                        shape = RoundedCornerShape(20.dp),
+                        shape = MaterialTheme.shapes.large,
                         colors = CardDefaults.cardColors(
                             containerColor = MaterialTheme.colorScheme.surfaceContainerLow
                         )

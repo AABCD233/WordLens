@@ -467,7 +467,7 @@ private fun WordToken(
             else -> MaterialTheme.colorScheme.onBackground
         },
         modifier = Modifier
-            .clip(RoundedCornerShape(5.dp))
+            .clip(MaterialTheme.shapes.extraSmall)
             .background(
                 if (active) MaterialTheme.colorScheme.primaryContainer else Color.Transparent
             )

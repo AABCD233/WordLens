@@ -479,7 +479,7 @@ fun SettingsScreen(
                 lineHeight = 18.sp,
                 modifier = Modifier
                     .padding(top = 2.dp)
-                    .clip(RoundedCornerShape(6.dp))
+                    .clip(MaterialTheme.shapes.small)
                     .clickable {
                         runCatching {
                             context.startActivity(
@@ -592,7 +592,7 @@ private fun TtsModeRow(title: String, subtitle: String, selected: Boolean, onCli
         Modifier
             .fillMaxWidth()
             .padding(vertical = 2.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(MaterialTheme.shapes.medium)
             .background(
                 if (selected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
                 else Color.Transparent
@@ -672,7 +672,7 @@ private fun EngineRow(engine: TranslateEngine, selected: Boolean, onClick: () ->
         Modifier
             .fillMaxWidth()
             .padding(vertical = 2.dp)
-            .clip(RoundedCornerShape(10.dp))
+            .clip(MaterialTheme.shapes.medium)
             .background(
                 if (selected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
                 else Color.Transparent
@@ -711,7 +711,7 @@ private fun PackRow(
         Modifier
             .fillMaxWidth()
             .padding(vertical = 2.dp)
-            .clip(RoundedCornerShape(10.dp))
+            .clip(MaterialTheme.shapes.medium)
             .background(
                 if (active) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
                 else Color.Transparent

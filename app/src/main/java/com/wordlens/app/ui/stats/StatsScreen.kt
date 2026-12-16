@@ -115,7 +115,7 @@ fun StatsScreen(
                             ) {
                                 Surface(
                                     color = MaterialTheme.colorScheme.primary.copy(alpha = 0.75f),
-                                    shape = RoundedCornerShape(6.dp),
+                                    shape = MaterialTheme.shapes.small,
                                     modifier = Modifier
                                         .fillMaxWidth(fraction = n.toFloat() / max)
                                         .height(12.dp)
@@ -158,7 +158,7 @@ fun StatsScreen(
 private fun BigStat(label: String, value: String, modifier: Modifier = Modifier) {
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerLow,
-        shape = RoundedCornerShape(14.dp),
+        shape = MaterialTheme.shapes.medium,
         modifier = modifier
     ) {
         Column(
@@ -179,7 +179,7 @@ private fun BigStat(label: String, value: String, modifier: Modifier = Modifier)
 private fun Card(content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerLow,
-        shape = RoundedCornerShape(14.dp),
+        shape = MaterialTheme.shapes.medium,
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(Modifier.padding(14.dp), content = content)

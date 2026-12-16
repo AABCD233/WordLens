@@ -188,7 +188,7 @@ private fun DefinitionBody(
     if (def.onlineFailed) {
         Surface(
             color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.55f),
-            shape = RoundedCornerShape(10.dp)
+            shape = MaterialTheme.shapes.medium
         ) {
             Text(
                 "没连上网络，现在只显示离线词典的内容。联网后可以补英文例句和双语例句。",
@@ -287,7 +287,7 @@ private fun DefinitionBody(
         } else {
             Surface(
                 color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.55f),
-                shape = RoundedCornerShape(10.dp)
+                shape = MaterialTheme.shapes.medium
             ) {
                 Text(
                     def.userNote,
@@ -399,7 +399,7 @@ private fun DefinitionBody(
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(MaterialTheme.shapes.medium)
                     .clickable { onLookupWord(phrase) }
                     .padding(vertical = 3.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -425,7 +425,7 @@ private fun DefinitionBody(
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(MaterialTheme.shapes.medium)
                     .clickable { onOpenPhrases() }
                     .padding(vertical = 5.dp, horizontal = 2.dp)
             )
@@ -464,8 +464,8 @@ private fun DefinitionBody(
             word.derivatives.forEach { w ->
                 Surface(
                     color = MaterialTheme.colorScheme.secondaryContainer,
-                    shape = RoundedCornerShape(10.dp),
-                    modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable { onLookupWord(w) }
+                    shape = MaterialTheme.shapes.medium,
+                    modifier = Modifier.clip(MaterialTheme.shapes.medium).clickable { onLookupWord(w) }
                 ) {
                     Text(
                         w,
@@ -654,7 +654,7 @@ private fun WordChip(word: String, onClick: () -> Unit) {
     Surface(
         color = MaterialTheme.colorScheme.secondaryContainer,
         contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-        shape = RoundedCornerShape(6.dp)
+        shape = MaterialTheme.shapes.small
     ) {
         Text(
             word,

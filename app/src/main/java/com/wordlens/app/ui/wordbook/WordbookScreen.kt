@@ -126,7 +126,7 @@ fun WordbookScreen(
                 label = { Text("搜索生词") },
                 singleLine = true,
                 modifier = Modifier.weight(1f),
-                shape = RoundedCornerShape(12.dp)
+                shape = MaterialTheme.shapes.medium
             )
             Spacer(Modifier.width(8.dp))
             // 不到期也能复习：随机抽 20 个过一遍
@@ -248,7 +248,7 @@ private fun GroupHeader(name: String, count: Int, collapsed: Boolean, onToggle: 
     Row(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(MaterialTheme.shapes.medium)
             .clickable(onClick = onToggle)
             .padding(horizontal = 8.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -395,7 +395,7 @@ private fun WordRow(
                 Column(
                     Modifier
                         .weight(1f)
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(MaterialTheme.shapes.medium)
                         .clickable(
                             onClickLabel = if (selectMode) "选中" else "查看释义"
                         ) {

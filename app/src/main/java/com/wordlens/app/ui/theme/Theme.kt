@@ -94,25 +94,17 @@ private val DarkColors = darkColorScheme(
     onErrorContainer = Color(0xFFFFDAD6)
 )
 
-/** 比默认更圆：卡片 20dp、胶囊 999dp，接近 PiliPlus / Material You 的观感 */
+/** Material 3 默认形状：4 / 8 / 12 / 16 / 28 */
 private val AppShapes = Shapes(
-    extraSmall = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
-    small = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
-    medium = androidx.compose.foundation.shape.RoundedCornerShape(18.dp),
-    large = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
-    extraLarge = androidx.compose.foundation.shape.RoundedCornerShape(32.dp)
+    extraSmall = androidx.compose.foundation.shape.RoundedCornerShape(4.dp),
+    small = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
+    medium = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
+    large = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
+    extraLarge = androidx.compose.foundation.shape.RoundedCornerShape(28.dp)
 )
 
-private val AppTypography = Typography().let { t ->
-    t.copy(
-        headlineSmall = t.headlineSmall.copy(fontWeight = FontWeight.SemiBold),
-        titleLarge = t.titleLarge.copy(fontWeight = FontWeight.SemiBold),
-        titleMedium = t.titleMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 17.sp),
-        labelLarge = t.labelLarge.copy(fontWeight = FontWeight.Medium),
-        bodyLarge = t.bodyLarge.copy(lineHeight = 24.sp),
-        bodyMedium = t.bodyMedium.copy(lineHeight = 21.sp)
-    )
-}
+/** Material 3 默认排版，不做整体覆盖（字号/行高按规范来） */
+private val AppTypography = Typography()
 
 @Composable
 fun WordLensTheme(
@@ -155,6 +147,3 @@ fun WordLensTheme(
 
 /** 阅读正文用：略大的行高，长时间看不累 */
 val ReaderLineHeight = 26.dp
-
-/** 统一的「大标题 + 副标题」样式，各页头部复用 */
-val PageTitleStyle: TextStyle = TextStyle(fontSize = 26.sp, fontWeight = FontWeight.SemiBold)

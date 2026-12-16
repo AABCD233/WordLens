@@ -57,7 +57,7 @@ fun ReviewScreen(
 
         Spacer(Modifier.height(18.dp))
         Surface(
-            shape = RoundedCornerShape(18.dp),
+            shape = MaterialTheme.shapes.large,
             color = MaterialTheme.colorScheme.surface,
             tonalElevation = 2.dp,
             modifier = Modifier.fillMaxWidth()
