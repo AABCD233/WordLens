@@ -361,11 +361,11 @@ private fun DefinitionBody(
         def.examples.take(4).forEachIndexed { index, ex ->
             Column(Modifier.padding(top = if (index == 0) 0.dp else 10.dp)) {
                 Row(verticalAlignment = Alignment.Top) {
-                    Text(
-                        ex.en,
-                        style = MaterialTheme.typography.bodySmall,
-                        lineHeight = 20.sp,
-                        modifier = Modifier.weight(1f)
+                    SelectableWord(
+                        text = ex.en,
+                        style = MaterialTheme.typography.bodySmall.copy(lineHeight = 20.sp),
+                        modifier = Modifier.weight(1f),
+                        onWord = onLookupWord
                     )
                     Text(
                         "读",

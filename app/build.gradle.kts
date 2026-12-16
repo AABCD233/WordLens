@@ -12,7 +12,7 @@ android {
         applicationId = "com.wordlens.app"
         minSdk = 26          // Android 8.0
         targetSdk = 36
-        versionCode = 53
+        versionCode = 54
         versionName = "2.10.0"
         vectorDrawables { useSupportLibrary = true }
         // 按 ABI 拆包：每个架构一个 APK，体积各自小很多
